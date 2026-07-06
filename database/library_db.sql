@@ -34,3 +34,19 @@ CREATE TABLE admin(
 
 INSERT INTO admin(username,password)
 VALUES('admin','admin123');
+select *from books;
+select *from Students;
+
+CREATE TABLE student_login(
+    login_id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(50) NOT NULL,
+    FOREIGN KEY(student_id) REFERENCES students(student_id)
+);
+INSERT INTO student_login(student_id,username,password)
+VALUES
+(2,'22IT101','it123'),
+(3,'22CS102','cse123');
+SELECT * FROM student_login;
+select *from student_login;

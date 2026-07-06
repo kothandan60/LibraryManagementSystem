@@ -9,44 +9,50 @@ public class BookDAO {
     Scanner sc = new Scanner(System.in);
 
     // Add Book
-    public void addBook() {
+    
+           // Add Book
+public void addBook() {
 
-        try {
-            Connection con = DBConnection.getConnection();
+    try {
+        Connection con = DBConnection.getConnection();
 
-            String sql = "INSERT INTO books(title,author,category,price,quantity) VALUES(?,?,?,?,?)";
+        String sql = "INSERT INTO books(title,author,category,price,quantity) VALUES(?,?,?,?,?)";
 
-            PreparedStatement ps = con.prepareStatement(sql);
+        PreparedStatement ps = con.prepareStatement(sql);
 
-            sc.nextLine(); // Clear buffer
+        sc.nextLine(); // Clear buffer
 
-            System.out.print("Enter Title: ");
-            ps.setString(1, sc.nextLine());
+        System.out.print("Enter Title: ");
+        ps.setString(1, sc.nextLine());
 
-            System.out.print("Enter Author: ");
-            ps.setString(2, sc.nextLine());
+        System.out.print("Enter Author: ");
+        ps.setString(2, sc.nextLine());
 
-            System.out.print("Enter Category: ");
-            ps.setString(3, sc.nextLine());
+        System.out.print("Enter Category: ");
+        ps.setString(3, sc.nextLine());
 
-            System.out.print("Enter Price: ");
-            ps.setDouble(4, sc.nextDouble());
+        // Price
+        System.out.print("Enter Price: ");
+        double price = Math.abs(sc.nextDouble());   // Converts -10 to 10
+        ps.setDouble(4, price);
 
-            System.out.print("Enter Quantity: ");
-            ps.setInt(5, sc.nextInt());
+        // Quantity
+        System.out.print("Enter Quantity: ");
+        int quantity = Math.abs(sc.nextInt());      // Converts -5 to 5
+        ps.setInt(5, quantity);
 
-            int rows = ps.executeUpdate();
+        int rows = ps.executeUpdate();
 
-            if (rows > 0) {
-                System.out.println("Book Added Successfully!");
-            }
-
-            con.close();
-
-        } catch (Exception e) {
-            e.printStackTrace();
+        if (rows > 0) {
+            System.out.println("Book Added Successfully!");
         }
+
+        con.close();
+
+    } catch (Exception e) {
+        e.printStackTrace();
     }
+}
 
     // View All Books
     public void viewBooks() {
@@ -194,5 +200,55 @@ public class BookDAO {
             e.printStackTrace();
         }
     }
+    public void libraryReport() {
+
+    try {
+
+        Connection con = DBConnection.getConnection();
+        Statement st = con.createStatement();
+
+        ResultSet rs;
+
+        rs = st.executeQuery("SELECT COUNT(*) FROM books");
+        rs.next();
+        int totalBooks = rs.getInt(1);
+
+        rs = st.executeQuery("SELECT SUM(quantity) FROM books");
+        rs.next();
+        int totalCopies = rs.getInt(1);
+
+        rs = st.executeQuery("SELECT COUNT(*) FROM students");
+        rs.next();
+        int totalStudents = rs.getInt(1);
+
+        rs = st.executeQuery("SELECT COUNT(*) FROM issued_books WHERE status='Issued'");
+        rs.next();
+        int issuedBooks = rs.getInt(1);
+
+        rs = st.executeQuery("SELECT COUNT(*) FROM issued_books WHERE status='Returned'");
+        rs.next();
+        int returnedBooks = rs.getInt(1);
+
+        rs = st.executeQuery("SELECT SUM(price * quantity) FROM books");
+        rs.next();
+        double totalValue = rs.getDouble(1);
+
+        System.out.println("\n==================================================");
+        System.out.println("              LIBRARY REPORT");
+        System.out.println("==================================================");
+        System.out.printf("%-30s : %d%n", "Total Book Titles", totalBooks);
+        System.out.printf("%-30s : %d%n", "Total Book Copies", totalCopies);
+        System.out.printf("%-30s : %d%n", "Total Students", totalStudents);
+        System.out.printf("%-30s : %d%n", "Books Currently Issued", issuedBooks);
+        System.out.printf("%-30s : %d%n", "Books Returned", returnedBooks);
+        System.out.printf("%-30s : %.2f%n", "Total Library Value", totalValue);
+        System.out.println("==================================================");
+
+        con.close();
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+}
 
 }
